@@ -17,7 +17,7 @@
   <button id="enter">VR 시작</button>
   <audio id="background-music" src="assets/Audio/background-music.mp3" preload="auto" loop></audio>
   <audio id="meteor-fall-sound" src="assets/Audio/meteor-fall.mp3" preload="auto"></audio>
-  <audio id="plant-light-lost-sound" src="assets/Audio/plant-light-lost.mp3" preload="auto"></audio><audio id="blackhole-collapse-sound" src="assets/Audio/%EB%B8%94%EB%9E%99%ED%99%80.mp3" preload="auto"></audio><audio id="plant-growth-sound" src="assets/Audio/plant-growth.mp3" preload="auto"></audio><audio id="plant-interaction-sound" src="assets/Audio/plant-interaction.mp3" preload="auto"></audio>
+  <audio id="plant-light-lost-sound" src="assets/Audio/plant-light-lost.mp3" preload="auto"></audio><audio id="blackhole-collapse-sound" src="assets/Audio/%EB%B8%94%EB%9E%99%ED%99%80.mp3" preload="auto"></audio><audio id="plant-growth-sound" src="assets/Audio/%EC%9E%90%EB%9E%84%20%EB%95%8C.mp3" preload="auto"></audio><audio id="plant-interaction-sound" src="assets/Audio/%EA%B5%90%EA%B0%90.mp3" preload="auto"></audio>
   <a-scene renderer="antialias:false;colorManagement:true;physicallyCorrectLights:false;sortObjects:true" vr-mode-ui="enabled:false" background="color:#050719">
     <a-assets timeout="15000">
       <img id="floor" src="assets/Background/Alien_Arena_Disk_Feather.webp"><img id="sky" src="assets/Background/DomeStarsMilkyWay_HorizonBlend.webp">
@@ -41,7 +41,7 @@
     const setStatus=s=>statusEl.textContent=s;
 
     function bendFloorEdge(){const floor=document.querySelector('#ground'),mesh=floor.getObject3D('mesh');if(!mesh)return;const geometry=mesh.geometry,vertices=geometry.attributes.position,flatRadius=4.0,outerRadius=6.6,rise=2.5;for(let i=0;i<vertices.count;i++){const x=vertices.getX(i),z=vertices.getY(i),r=Math.hypot(x,z),t=Math.max(0,Math.min(1,(r-flatRadius)/(outerRadius-flatRadius))),smooth=t*t;vertices.setZ(i,rise*smooth)}vertices.needsUpdate=true;geometry.computeVertexNormals()}
-    function startSoundscape(){audioUnlocked=true;backgroundMusic.volume=.25;if(backgroundMusic.paused)backgroundMusic.play().catch(()=>setStatus('배경음악을 재생하려면 화면을 한 번 더 조작해 주세요.'))}
+    function startSoundscape(){audioUnlocked=true;backgroundMusic.volume=.32;if(backgroundMusic.paused)backgroundMusic.play().catch(()=>setStatus('배경음악을 재생하려면 화면을 한 번 더 조작해 주세요.'))}
     function playEffect(source,volume){if(!audioUnlocked)return;const sound=source.cloneNode();sound.volume=volume;sound.currentTime=0;sound.addEventListener('ended',()=>sound.remove(),{once:true});sound.play().catch(()=>sound.remove())}
     function fade(el){if(!el.isConnected)return;el.setAttribute('animation__fade','property:material.opacity;to:0;dur:600;easing:easeInOutQuad');el.setAttribute('animation__scale','property:scale;to:0.01 0.01 0.01;dur:600;easing:easeInQuad');setTimeout(()=>el.remove(),650)}
     function brightness(){const n=holes.length;scene.querySelector('[light]').setAttribute('light','intensity',n===0?1.65:Math.max(.32,1.35-n*.25))}
@@ -63,7 +63,7 @@
       m.setAttribute('src','#meteor');m.setAttribute('position',`${startX} ${startY} ${startZ}`);m.setAttribute('rotation',`0 ${yaw} 0`);m.setAttribute('scale',`${fromRight?-1:1} 1 1`);m.setAttribute('width','1.8');m.setAttribute('height','1.2');m.setAttribute('material','transparent:true;side:double');m.classList.add('clickable','meteor-flight');meteorsRoot.appendChild(m);
       m.addEventListener('click',e=>{e.stopPropagation();if(!m.isConnected)return;startSoundscape();playEffect(plantGrowthSound,.72);fade(m);const oldSize=1+p.stage*.18;p.stage=Math.min(3,p.stage+1);const size=1+p.stage*.18;p.el.setAttribute('animation__grow',`property:scale;from:${oldSize} ${oldSize} ${oldSize};to:${size} ${size} ${size};dur:950;easing:easeOutCubic`);p.bright=true;p.el.querySelectorAll('a-image').forEach(leaf=>leaf.setAttribute('material','color:#ffffff;opacity:1;transparent:true;side:double'));const b=document.createElement('a-image');b.setAttribute('src','#burst');b.setAttribute('position',`${p.x} ${p.y+.48} ${p.z}`);b.setAttribute('width','1.25');b.setAttribute('height','1.25');b.setAttribute('material','transparent:true;opacity:.95');effectsRoot.appendChild(b);b.setAttribute('animation__fade','property:material.opacity;from:0;to:.95;dur:220');setTimeout(()=>{if(b.isConnected)fade(b)},650);setStatus(`운석을 잡았어요! 식물이 성장 ${p.stage}/3`)});
       m.setAttribute('animation__fall',`property:position;to:${p.x} ${p.y+.75} ${p.z};dur:2800;easing:linear`);
-      playEffect(meteorFallSound,.28);
+      playEffect(meteorFallSound,.22);
       setTimeout(()=>{if(m.isConnected){playEffect(plantLightLostSound,.68);p.bright=false;p.el.querySelectorAll('a-image').forEach(leaf=>leaf.setAttribute('material','color:#666982;opacity:.68;transparent:true;side:double'));fade(m);setStatus('운석이 식물에 떨어져 빛이 약해졌어요. 다음 운석을 잡아보세요.')}},2900)
     }
     document.querySelector('#enter').addEventListener('click',()=>{startSoundscape();scene.enterVR()});scene.addEventListener('enter-vr',()=>setStatus('VR 모드 · 컨트롤러 레이로 식물과 운석을 만져보세요.'));scene.addEventListener('exit-vr',()=>setStatus('VR 모드를 종료했습니다.'));
@@ -71,4 +71,3 @@
   </script>
 </body>
 </html>
-
